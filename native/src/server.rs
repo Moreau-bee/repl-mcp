@@ -231,7 +231,7 @@ fn envelope(mut value: Value, error: bool) -> CallToolResponse {
         if let Some(error) = value["error"].as_str() {
             text.push_str(&format!("\n{error}"));
         }
-        if value["state"] == "cleared" {
+        if value["state"] == "cleared" || value["state_reset"] == true {
             match value["python_version"].as_str() {
                 Some(version) => text.push_str(&format!(
                     "\nWorker state cleared (Python {version})."
@@ -518,5 +518,15 @@ mod version_tests {
         let text = format!("{response:?}");
         assert!(text.contains("Worker state cleared."), "text was {text}");
         assert!(!text.contains("Python "), "text was {text}");
+    }
+
+    #[test]
+    fn envelope_reports_python_version_on_state_reset() {
+        let mut value = cleared("preserved");
+        value["state_reset"] = json!(true);
+        value["python_version"] = json!("3.12.16");
+        let response = envelope(value, false);
+        let text = format!("{response:?}");
+        assert!(text.contains("Python 3.12.16"), "text was {text}");
     }
 }
