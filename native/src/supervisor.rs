@@ -220,6 +220,7 @@ pub struct Supervisor {
     active: StdMutex<Option<Active>>,
     records: StdMutex<VecDeque<Value>>,
     runtime: StdMutex<Option<Value>>,
+    python_version: StdMutex<Option<String>>,
     live: StdMutex<Option<Arc<AtomicBool>>>,
     max_memory_mib: u64,
     session_id: String,
@@ -336,6 +337,7 @@ impl Supervisor {
             active: StdMutex::new(None),
             records: StdMutex::new(VecDeque::new()),
             runtime: StdMutex::new(None),
+            python_version: StdMutex::new(None),
             live: StdMutex::new(None),
             max_memory_mib,
             session_id: uuid::Uuid::new_v4().to_string(),
@@ -547,6 +549,9 @@ impl Supervisor {
             .as_u64()
             .and_then(|v| u32::try_from(v).ok())
             .ok_or("Worker handshake omitted real PID")?;
+        if let Some(version) = ready["python_version"].as_str() {
+            *self.python_version.lock().unwrap() = Some(version.to_owned());
+        }
         if persistent {
             *self.runtime.lock().unwrap() = Some(ready);
             *self.live.lock().unwrap() = Some(live);
@@ -982,6 +987,11 @@ impl Supervisor {
         object.entry("server_id").or_insert(json!(self.server_id));
         object.entry("session_id").or_insert(json!(self.session_id));
         object.entry("generation").or_insert(json!(generation));
+        if !object.contains_key("python_version") {
+            if let Some(version) = self.python_version.lock().unwrap().as_ref() {
+                object.insert("python_version".into(), json!(version));
+            }
+        }
     }
 
     pub fn cancel(&self, id: Option<&str>) -> Value {
