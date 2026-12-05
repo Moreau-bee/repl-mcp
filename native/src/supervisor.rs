@@ -834,8 +834,7 @@ impl Supervisor {
                 started,
             );
         }
-        let mut command =
-            json!({"type":"execute","id":id,"code":code,"reset":false,"restore":restore,"timeout":timeout});
+        let mut command = json!({"type":"execute","id":id,"code":code,"reset":false,"restore":restore,"timeout":timeout});
         if let Some(extra) = extra.as_object() {
             command.as_object_mut().unwrap().extend(extra.clone());
         }

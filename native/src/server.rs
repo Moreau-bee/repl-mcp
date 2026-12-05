@@ -233,9 +233,9 @@ fn envelope(mut value: Value, error: bool) -> CallToolResponse {
         }
         if value["state"] == "cleared" || value["state_reset"] == true {
             match value["python_version"].as_str() {
-                Some(version) => text.push_str(&format!(
-                    "\nWorker state cleared (Python {version})."
-                )),
+                Some(version) => {
+                    text.push_str(&format!("\nWorker state cleared (Python {version})."))
+                }
                 None => text.push_str("\nWorker state cleared."),
             }
         }

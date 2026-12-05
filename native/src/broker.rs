@@ -2230,19 +2230,25 @@ mod tests {
         }))
         .unwrap();
         let broker = Broker::new(Registry {
-            servers: BTreeMap::from([("peer".into(), secret), ("other".into(), ServerConfig {
-                transport: Some("stdio".into()),
-                command: Some("run-secret-binary".into()),
-                args: vec!["--flag".into()],
-                env: BTreeMap::new(),
-                cwd: None,
-                url: None,
-                headers: BTreeMap::new(),
-                disabled: false,
-                broker_allowed: true,
-                allowed_tools: None,
-                oauth: None,
-            })]),
+            servers: BTreeMap::from([
+                ("peer".into(), secret),
+                (
+                    "other".into(),
+                    ServerConfig {
+                        transport: Some("stdio".into()),
+                        command: Some("run-secret-binary".into()),
+                        args: vec!["--flag".into()],
+                        env: BTreeMap::new(),
+                        cwd: None,
+                        url: None,
+                        headers: BTreeMap::new(),
+                        disabled: false,
+                        broker_allowed: true,
+                        allowed_tools: None,
+                        oauth: None,
+                    },
+                ),
+            ]),
             config: None,
             scope: "project".into(),
             project,
@@ -2253,14 +2259,35 @@ mod tests {
             .dispatch_with_context("s", "r", "call", json!({"server": "ghost", "tool": "x"}))
             .await
             .unwrap_err();
-        assert!(error.contains("peer"), "configured names must be listed: {error}");
-        assert!(error.contains("other"), "configured names must be listed: {error}");
-        assert!(!error.contains("private.invalid"), "url must not leak: {error}");
-        assert!(!error.contains("do-not-emit"), "header must not leak: {error}");
-        assert!(!error.contains("secret-value"), "env must not leak: {error}");
-        assert!(!error.contains("run-secret-binary"), "command must not leak: {error}");
+        assert!(
+            error.contains("peer"),
+            "configured names must be listed: {error}"
+        );
+        assert!(
+            error.contains("other"),
+            "configured names must be listed: {error}"
+        );
+        assert!(
+            !error.contains("private.invalid"),
+            "url must not leak: {error}"
+        );
+        assert!(
+            !error.contains("do-not-emit"),
+            "header must not leak: {error}"
+        );
+        assert!(
+            !error.contains("secret-value"),
+            "env must not leak: {error}"
+        );
+        assert!(
+            !error.contains("run-secret-binary"),
+            "command must not leak: {error}"
+        );
         assert!(!error.contains("--flag"), "args must not leak: {error}");
-        assert!(error.contains("ghost"), "offending name should be echoed: {error}");
+        assert!(
+            error.contains("ghost"),
+            "offending name should be echoed: {error}"
+        );
     }
 
     #[test]
